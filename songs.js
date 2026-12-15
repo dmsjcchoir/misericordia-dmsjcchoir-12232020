@@ -153,7 +153,7 @@ const RAW_SONGS = [
   ["at-home-in-our-hearts", "At Home in Our Hearts", ["Entrance"], [], ["English"], false],
   ["blessed-be-god", "Blessed be God", ["Offertory"], [], ["English"], false],
   ["blest-are-you-lord", "Blest Are You Lord", ["Offertory"], [], ["English"], false],
-  ["christ-be-our-light", "Christ, Be Our Light", ["Offertory"], [], ["English"], false],
+  ["christ-be-our-light", "Christ, Be Our Light", [], [], ["English"], false],
   ["51st-iec-theme-song", "Christ in Us, Our Hope of Glory", [], ["Specials"], ["English"], false],
   ["christify", "Christify", ["Offertory"], [], ["English"], false],
   ["come-be-our-light", "Come Be Our Light", ["Communion"], ["Advent"], ["English"], false],
@@ -231,7 +231,17 @@ const RAW_SONGS = [
   ["o-come-o-come-emmanuel", "O Come, O Come, Emmanuel", [], ["Advent"], ["English"], false],
   ["veni-veni-emmanuel", "Veni, Veni, Emmanuel", [], ["Advent"], ["Latin"], false],
   ["o-come-divine-messiah", "O Come, Divine Messiah", [], ["Advent"], ["English"], false],
-  ["umanhi-ka-mesiyas", "Umanhi Ka, Mesiyas", [], ["Advent"], ["Cebuano"], false]
+  ["umanhi-ka-mesiyas", "Umanhi Ka, Mesiyas", [], ["Advent"], ["Cebuano"], false],
+  ["auld-lang-syne", "Auld Lang Syne", [], ["Others"], ["English"], false], //added on v1.0.2//
+  ["ginoong-dios-ihalad-ko", "Ginoong Dios, Ihalad Ko", ["Offertory"], [], ["Cebuano"], false],
+  ["o-maria-sin-pecado", "O Maria, Sin Pecado Concebida", [], [], ["Others"], false],
+  ["2027wyd-theme-song", "Confidite, Ego Vici Mundum", [], ["Specials"], ["Multilingual"], false],
+  ["aleluya-vil-15th", "Samtang Nahinanok (Aleluya) - 15th Mass (Pastorela)", ["Gospel Acclamation"], ["Christmas"], ["Cebuano"], false],
+  ["ang-ginoo-naghatag", "Ang Ginoo Naghatag", ["Gospel Acclamation"], [], ["Cebuano"], false],
+  ["aleluya-antonio", "Aleluya (Misa Antonio)", ["Gospel Acclamation"], [], ["Tagalog"], false],
+  ["aleluya-francisco", "Aleluya (Francisco)", ["Gospel Acclamation"], [], ["Tagalog"], false],
+  ["aleluya-kami-ay-gawin", "Aleluya (Kami ay Gawin Mong Daan)", ["Gospel Acclamation"], [], ["Tagalog"], false],
+  ["aleluya-wikain-mo", "Aleluya, Wikain Mo", ["Gospel Acclamation"], [], ["Tagalog"], false]
 ];
 
 globalThis.songs = RAW_SONGS.map(
