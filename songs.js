@@ -232,7 +232,7 @@ const RAW_SONGS = [
   ["veni-veni-emmanuel", "Veni, Veni, Emmanuel", [], ["Advent"], ["Latin"], false],
   ["o-come-divine-messiah", "O Come, Divine Messiah", [], ["Advent"], ["English"], false],
   ["umanhi-ka-mesiyas", "Umanhi Ka, Mesiyas", [], ["Advent"], ["Cebuano"], false],
-  ["auld-lang-syne", "Auld Lang Syne", [], ["Others"], ["English"], false], //added on v1.0.2//
+  ["auld-lang-syne", "Auld Lang Syne", [], ["Others"], ["English"], false], //added on v1.0.2a//
   ["ginoong-dios-ihalad-ko", "Ginoong Dios, Ihalad Ko", ["Offertory"], [], ["Cebuano"], false],
   ["o-maria-sin-pecado", "O Maria, Sin Pecado Concebida", [], [], ["Others"], false],
   ["2027wyd-theme-song", "Confidite, Ego Vici Mundum", [], ["Specials"], ["Multilingual"], false],
