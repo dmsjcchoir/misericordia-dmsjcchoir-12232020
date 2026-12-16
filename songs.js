@@ -232,7 +232,7 @@ const RAW_SONGS = [
   ["veni-veni-emmanuel", "Veni, Veni, Emmanuel", [], ["Advent"], ["Latin"], false],
   ["o-come-divine-messiah", "O Come, Divine Messiah", [], ["Advent"], ["English"], false],
   ["umanhi-ka-mesiyas", "Umanhi Ka, Mesiyas", [], ["Advent"], ["Cebuano"], false],
-  ["auld-lang-syne", "Auld Lang Syne", [], ["Others"], ["English"], false], //added on v1.0.2a//
+  ["auld-lang-syne", "Auld Lang Syne", [], ["Others"], ["English"], false],
   ["ginoong-dios-ihalad-ko", "Ginoong Dios, Ihalad Ko", ["Offertory"], [], ["Cebuano"], false],
   ["o-maria-sin-pecado", "O Maria, Sin Pecado Concebida", [], [], ["Others"], false],
   ["2027wyd-theme-song", "Confidite, Ego Vici Mundum", [], ["Specials"], ["Multilingual"], false],
@@ -241,7 +241,20 @@ const RAW_SONGS = [
   ["aleluya-antonio", "Aleluya (Misa Antonio)", ["Gospel Acclamation"], [], ["Tagalog"], false],
   ["aleluya-francisco", "Aleluya (Francisco)", ["Gospel Acclamation"], [], ["Tagalog"], false],
   ["aleluya-kami-ay-gawin", "Aleluya (Kami ay Gawin Mong Daan)", ["Gospel Acclamation"], [], ["Tagalog"], false],
-  ["aleluya-wikain-mo", "Aleluya, Wikain Mo", ["Gospel Acclamation"], [], ["Tagalog"], false]
+  ["aleluya-wikain-mo", "Aleluya, Wikain Mo", ["Gospel Acclamation"], [], ["Tagalog"], false],
+  ["alleluia-cayabyab", "Aleluya (Cayabyab)", ["Gospel Acclamation"], [], ["English"], false], // added on v1.0.2b //
+  ["alleluia-marcelo", "Aleluya (Marcelo)", ["Gospel Acclamation"], [], ["English"], false],
+  ["alleluia-raz", "Aleluya (Raz)", ["Gospel Acclamation"], [], ["English"], false],
+  ["ang-mga-pulong-mo", "Ang Mga Pulong Mo", ["Gospel Acclamation"], [], ["Cebuano"], false],
+  ["dayga-ninyo", "Dayga Ninyo", ["Gospel Acclamation"], [], ["Cebuano"], false],
+  ["seek-ye-first", "Seek Ye First", ["Gospel Acclamation"], [], ["English"], false],
+  ["sing-alleluia", "Sing Alleluia", ["Gospel Acclamation"], [], ["English"], false],
+  ["you-have-chosen-me", "You Have Chosen Me", [], ["Others"], ["English"], false],
+  ["all-that-has-breath-praise", "All That Has Breath Praise", [], ["Others"], ["English"], false],
+  ["grateful", "Grateful", [], ["Others"], ["English"], false],
+  ["all-for-you", "All For You", [], ["Others"], ["English"], false],
+  ["i-know", "I Know", [], ["Others"], ["English"], false],
+  ["shout", "Shout", [], ["Others"], ["English"], false]
 ];
 
 globalThis.songs = RAW_SONGS.map(
