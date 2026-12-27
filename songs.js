@@ -150,7 +150,7 @@ const RAW_SONGS = [
   ["amare-et-servire", "Amare et Servire", [], [], ["English"], false],
   ["anima-christi", "Anima Christi", ["Communion"], [], ["English"], false],
   ["as-the-deer", "As The Deer", ["Communion"], [], ["English"], false],
-  ["at-home-in-our-hearts", "At Home in Our Hearts", ["Entrance"], [], ["English"], false],
+  ["at-home-in-our-hearts", "At Home in Our Hearts",  ["Entrance"], [], ["English"], false],
   ["blessed-be-god", "Blessed be God", ["Offertory"], [], ["English"], false],
   ["blest-are-you-lord", "Blest Are You Lord", ["Offertory"], [], ["English"], false],
   ["christ-be-our-light", "Christ, Be Our Light", [], [], ["English"], false],
