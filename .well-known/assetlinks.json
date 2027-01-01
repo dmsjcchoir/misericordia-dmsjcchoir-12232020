@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.dmsjcchoir.twa",
+        "sha256_cert_fingerprints": ["5F:3B:8B:B0:09:D3:13:E9:36:10:3F:2D:42:99:9A:19:7C:BC:52:2E:E4:B0:62:E3:80:FA:72:61:BD:61:B3:7A"]
+      }
+    }]
