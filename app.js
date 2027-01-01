@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.2.1";
+const APP_VERSION = "v1.3";
 const OFFLINE_LYRICS_CACHE = "misericordia-offline-lyrics-v1.2.0.1";
 
 const LANGUAGE_CATEGORIES = [
@@ -33,83 +33,23 @@ const SEASON_CATEGORIES = [
   "Others"
 ];
 
+const LESSON_LEVEL_FILTERS = [
+  { label: "All", value: "all" },
+  { label: "Basic", value: "basic" },
+  { label: "Intermediate", value: "intermediate" }
+];
+
 const STORAGE_KEYS = {
   darkMode: "misericordia_dark_mode",
   fontSize: "misericordia_font_size",
   favorites: "misericordia_favorites"
 };
 
-const DEFAULT_LESSONS = [
-  {
-    id: "staff-and-clefs",
-    title: "1. The Staff & Treble Clef",
-    summary: "Lines, spaces, ledger lines, and finding G, A, B, C, D, E, F.",
-    contentHtml: `
-      <p>Music is written on a <strong>staff</strong> of five lines and four spaces. Higher positions mean higher pitch; lower positions mean lower pitch.</p>
-      <p>Most choir melody/soprano lines use the <strong>treble clef</strong> (G clef), which curls around the second line from the bottom—that line is <strong>G</strong>.</p>
-      <ul>
-        <li><strong>Lines (bottom to top):</strong> E – G – B – D – F (<em>Every Good Boy Does Fine</em>)</li>
-        <li><strong>Spaces (bottom to top):</strong> F – A – C – E (spells <em>FACE</em>)</li>
-      </ul>
-    `
-  },
-  {
-    id: "note-values-rests",
-    title: "2. Note Values & Rests",
-    summary: "Whole, half, quarter, and eighth durations in common time.",
-    contentHtml: `
-      <p>In 4/4 time, note shapes tell you how long to sing, and rests tell you how long to stay silent:</p>
-      <ul>
-        <li><strong>Whole note / rest:</strong> 4 beats</li>
-        <li><strong>Half note / rest:</strong> 2 beats</li>
-        <li><strong>Quarter note / rest:</strong> 1 beat</li>
-        <li><strong>Eighth note / rest:</strong> ½ beat (two fit in one beat)</li>
-      </ul>
-      <p>A <strong>dot</strong> after a note adds half of its value (a dotted half note gets 3 beats in 4/4).</p>
-    `
-  },
-  {
-    id: "time-signatures",
-    title: "3. Time Signatures & Conducting Feel",
-    summary: "Reading top and bottom numbers like 4/4, 3/4, and 6/8.",
-    contentHtml: `
-      <p>The <strong>top number</strong> shows how many beats (or pulses) are in a measure; the <strong>bottom number</strong> shows which note gets one beat.</p>
-      <ul>
-        <li><strong>4/4:</strong> 4 quarter-note beats (strong–weak–medium–weak)</li>
-        <li><strong>3/4:</strong> 3 quarter-note beats (STRONG–weak–weak)</li>
-        <li><strong>6/8:</strong> 2 compound beats, each divided into 3 eighth notes</li>
-      </ul>
-    `
-  },
-  {
-    id: "key-signatures-accidentals",
-    title: "4. Key Signatures, Sharps & Flats",
-    summary: "How sharps and flats at the clef carry through a piece.",
-    contentHtml: `
-      <p>A <strong>key signature</strong> right after the clef tells you which notes are automatically sharp (♯) or flat (♭) throughout the song unless canceled.</p>
-      <ul>
-        <li><strong>Sharp (♯):</strong> Raises pitch by a half step.</li>
-        <li><strong>Flat (♭):</strong> Lowers pitch by a half step.</li>
-        <li><strong>Natural (♮):</strong> Cancels a sharp or flat for the rest of that measure.</li>
-      </ul>
-    `
-  },
-  {
-    id: "solfege-and-intervals",
-    title: "5. Solfege & Sight-Singing Basics",
-    summary: "Using Do–Re–Mi–Fa–Sol–La–Ti to lock in pitch with the choir.",
-    contentHtml: `
-      <p><strong>Solfege</strong> helps choir members hear intervals instead of guessing notes by eye.</p>
-      <p>Before singing a verse, speak the rhythm in steady time first, then hum the starting pitch from the keyboard or tuning note, and finally sing on <em>Do–Re–Mi</em> before adding lyrics.</p>
-    `
-  }
-];
-
 const lessonCatalog = Array.isArray(window.SHEET_MUSIC_LESSONS)
   ? window.SHEET_MUSIC_LESSONS
   : typeof SHEET_MUSIC_LESSONS !== "undefined"
     ? SHEET_MUSIC_LESSONS
-    : DEFAULT_LESSONS;
+    : [];
 
 const songCatalog = Array.isArray(window.songs)
   ? window.songs
@@ -125,6 +65,7 @@ let favoriteTitles = loadFavorites();
 let confirmClearFavorites = false;
 let confirmClearTimeoutId = null;
 let activeLesson = null;
+let activeLessonLevel = "all"; // "all" | "basic" | "intermediate"
 let libraryInitialized = false;
 let activeLoadToken = 0;
 
@@ -213,6 +154,8 @@ const darkModeToggleEl = document.getElementById("dark-mode-toggle");
 const fontSizeSelectEl = document.getElementById("font-size-select");
 const refreshCacheBtnEl = document.getElementById("refresh-cache-btn");
 
+refreshCacheBtnEl?.classList.add("drawer-action-btn", "danger-action-btn");
+
 // Quick "Menu Page" button inside the side drawer
 let openMenuPageDrawerBtnEl = document.getElementById("open-menu-page-btn");
 if (!openMenuPageDrawerBtnEl && refreshCacheBtnEl?.parentNode) {
@@ -245,44 +188,45 @@ function normalizeAssetPath(filePath) {
   return `./${trimmed}`;
 }
 
+function getLessonAssetUrls() {
+  const urls = new Set();
+
+  for (const lesson of lessonCatalog) {
+    const normalizedContent = normalizeAssetPath(lesson.contentFile);
+    if (normalizedContent) urls.add(normalizedContent);
+
+    if (Array.isArray(lesson.images)) {
+      for (const rawImg of lesson.images) {
+        const normalizedImg = normalizeAssetPath(rawImg);
+        if (normalizedImg) urls.add(normalizedImg);
+      }
+    }
+  }
+
+  return [...urls];
+}
+
 function getAllSongAssetUrls() {
   const urls = new Set();
+
   for (const song of songCatalog) {
     for (const raw of [song.lyricsFile, song.sheetMusicFile]) {
       const normalized = normalizeAssetPath(raw);
       if (normalized) urls.add(normalized);
     }
   }
+
+  for (const lessonUrl of getLessonAssetUrls()) {
+    urls.add(lessonUrl);
+  }
+
   return [...urls];
 }
 
 let isDownloadingOffline = false;
+let isDownloadingLessonsOffline = false;
 
-async function downloadAllSongsOffline(btnEl) {
-  if (!btnEl || isDownloadingOffline) return;
-
-  if (!("caches" in window)) {
-    btnEl.textContent = "Offline storage unsupported";
-    return;
-  }
-
-  if (navigator.onLine === false) {
-    btnEl.textContent = "Connect to internet to download";
-    setTimeout(() => {
-      btnEl.textContent = "Make all songs available offline";
-    }, 3000);
-    return;
-  }
-
-  const urls = getAllSongAssetUrls();
-  if (urls.length === 0) {
-    btnEl.textContent = "No song files found";
-    return;
-  }
-
-  isDownloadingOffline = true;
-  btnEl.disabled = true;
-
+async function cacheAssetUrls(urls, btnEl, labels) {
   const cache = await caches.open(OFFLINE_LYRICS_CACHE);
   let completed = 0;
   let saved = 0;
@@ -292,7 +236,7 @@ async function downloadAllSongsOffline(btnEl) {
   let cursor = 0;
 
   const updateLabel = () => {
-    btnEl.textContent = `Downloading offline... ${completed} / ${urls.length}`;
+    btnEl.textContent = `${labels.progress} ${completed} / ${urls.length}`;
   };
 
   updateLabel();
@@ -323,24 +267,98 @@ async function downloadAllSongsOffline(btnEl) {
     }
   }
 
-  try {
-    await Promise.all(
-      Array.from({ length: Math.min(concurrency, urls.length) }, worker)
-    );
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, urls.length) }, worker)
+  );
 
-    const totalReady = saved + skipped;
-    if (failed > 0) {
-      btnEl.textContent = `Ready ${totalReady}/${urls.length} (${failed} missing)`;
-    } else if (saved === 0 && skipped > 0) {
-      btnEl.textContent = `All songs already offline (${skipped})`;
-    } else {
-      btnEl.textContent = `All songs available offline (${totalReady})`;
-    }
+  const totalReady = saved + skipped;
+  if (failed > 0) {
+    btnEl.textContent = `Ready ${totalReady}/${urls.length} (${failed} missing)`;
+  } else if (saved === 0 && skipped > 0) {
+    btnEl.textContent = `${labels.already} (${skipped})`;
+  } else {
+    btnEl.textContent = `${labels.done} (${totalReady})`;
+  }
+}
+
+async function downloadAllSongsOffline(btnEl) {
+  if (!btnEl || isDownloadingOffline) return;
+
+  if (!("caches" in window)) {
+    btnEl.textContent = "Offline storage unsupported";
+    return;
+  }
+
+  if (navigator.onLine === false) {
+    btnEl.textContent = "Connect to internet to download";
+    setTimeout(() => {
+      btnEl.textContent = "Make all songs available offline";
+    }, 3000);
+    return;
+  }
+
+  const urls = getAllSongAssetUrls();
+  if (urls.length === 0) {
+    btnEl.textContent = "No song files found";
+    return;
+  }
+
+  isDownloadingOffline = true;
+  btnEl.disabled = true;
+
+  try {
+    await cacheAssetUrls(urls, btnEl, {
+      progress: "Downloading offline...",
+      already: "All songs already offline",
+      done: "All songs available offline"
+    });
   } finally {
     isDownloadingOffline = false;
     setTimeout(() => {
       if (!isDownloadingOffline) {
         btnEl.textContent = "Make all songs available offline";
+        btnEl.disabled = false;
+      }
+    }, 4000);
+  }
+}
+
+async function downloadAllLessonsOffline(btnEl) {
+  if (!btnEl || isDownloadingLessonsOffline) return;
+
+  if (!("caches" in window)) {
+    btnEl.textContent = "Offline storage unsupported";
+    return;
+  }
+
+  if (navigator.onLine === false) {
+    btnEl.textContent = "Connect to internet to save";
+    setTimeout(() => {
+      btnEl.textContent = "Save all lessons offline";
+    }, 3000);
+    return;
+  }
+
+  const urls = getLessonAssetUrls();
+  if (urls.length === 0) {
+    btnEl.textContent = "No lesson files to save";
+    return;
+  }
+
+  isDownloadingLessonsOffline = true;
+  btnEl.disabled = true;
+
+  try {
+    await cacheAssetUrls(urls, btnEl, {
+      progress: "Saving lessons...",
+      already: "All lessons already offline",
+      done: "All lessons saved offline"
+    });
+  } finally {
+    isDownloadingLessonsOffline = false;
+    setTimeout(() => {
+      if (!isDownloadingLessonsOffline) {
+        btnEl.textContent = "Save all lessons offline";
         btnEl.disabled = false;
       }
     }, 4000);
@@ -547,18 +565,34 @@ function renderVersionBadge() {
   const titleRowEl = document.querySelector(".title-row");
   if (!titleRowEl) return;
 
+  const menuBtnEl = document.getElementById("menu-btn");
+  const logoEl = titleRowEl.querySelector(".app-logo");
   const h1El = titleRowEl.querySelector("h1");
-  let titleGroupEl = titleRowEl.querySelector(".title-group");
 
+  let brandGroupEl = titleRowEl.querySelector(".brand-group");
+  if (!brandGroupEl) {
+    brandGroupEl = document.createElement("div");
+    brandGroupEl.className = "brand-group";
+    if (menuBtnEl && menuBtnEl.nextSibling) {
+      titleRowEl.insertBefore(brandGroupEl, menuBtnEl.nextSibling);
+    } else {
+      titleRowEl.appendChild(brandGroupEl);
+    }
+  }
+
+  if (logoEl && logoEl.parentNode !== brandGroupEl) {
+    brandGroupEl.appendChild(logoEl);
+  }
+
+  let titleGroupEl = brandGroupEl.querySelector(".title-group");
   if (!titleGroupEl) {
     titleGroupEl = document.createElement("div");
     titleGroupEl.className = "title-group";
-    if (h1El) {
-      h1El.replaceWith(titleGroupEl);
-      titleGroupEl.appendChild(h1El);
-    } else {
-      titleRowEl.appendChild(titleGroupEl);
-    }
+    brandGroupEl.appendChild(titleGroupEl);
+  }
+
+  if (h1El && h1El.parentNode !== titleGroupEl) {
+    titleGroupEl.appendChild(h1El);
   }
 
   let badgeEl = document.getElementById("app-version");
@@ -718,7 +752,7 @@ fontSizeSelectEl?.addEventListener("change", (e) => {
 
 refreshCacheBtnEl?.addEventListener("click", forceRefreshCache);
 
-/* --- Menu Page & Sheet Music Lessons --- */
+/* --- Menu Page & Choral Workshop --- */
 function showMenuPage() {
   resetClearFavoritesConfirmation();
   activeLesson = null;
@@ -741,8 +775,8 @@ function showMenuPage() {
         </button>
 
         <button type="button" id="menu-open-lessons-btn" class="menu-option-btn">
-          <strong>Sheet Music Lessons</strong>
-          <span>Step-by-step guides for choir members learning to read music.</span>
+          <strong>Choral Workshop</strong>
+          <span>Learn more about music theory and reading sheet music for the choir.</span>
         </button>
       </div>
     </div>
@@ -752,36 +786,42 @@ function showMenuPage() {
   document.getElementById("menu-open-lessons-btn")?.addEventListener("click", showLessonsView);
 }
 
-function showLessonsView() {
-  resetClearFavoritesConfirmation();
-  activeLesson = null;
-  setActiveView("lessons");
+function getLessonLevelLabel(level) {
+  if (level === "intermediate") return "Intermediate";
+  return "Basic";
+}
 
-  const cardsHtml = lessonCatalog
-    .map(
-      (lesson, index) => `
-        <button type="button" class="lesson-card" data-lesson-index="${index}">
-          <strong>${escapeHtml(lesson.title)}</strong>
+function renderLessonCards(containerEl) {
+  if (!containerEl) return;
+
+  const filteredLessons = lessonCatalog.filter((lesson) => {
+    if (activeLessonLevel === "all") return true;
+    return (lesson.level || "basic") === activeLessonLevel;
+  });
+
+  if (filteredLessons.length === 0) {
+    containerEl.innerHTML = `<div class="lesson-card"><strong>No lessons in this level yet.</strong></div>`;
+    return;
+  }
+
+  containerEl.innerHTML = filteredLessons
+    .map((lesson) => {
+      const originalIndex = lessonCatalog.indexOf(lesson);
+      const levelPrefix = `${getLessonLevelLabel(lesson.level)} – `;
+      const displayTitle = lesson.title.startsWith(levelPrefix)
+        ? lesson.title
+        : `${levelPrefix}${lesson.title}`;
+
+      return `
+        <button type="button" class="lesson-card" data-lesson-index="${originalIndex}">
+          <strong>${escapeHtml(displayTitle)}</strong>
           <span>${escapeHtml(lesson.summary || "")}</span>
         </button>
-      `
-    )
+      `;
+    })
     .join("");
 
-  lessonsViewEl.innerHTML = `
-    <div class="lessons-page">
-      <div class="song-page-top-bar">
-        <button type="button" id="lessons-back-menu-btn" class="return-btn">← Menu Page</button>
-      </div>
-      <h2 class="song-page-title">Sheet Music Lessons</h2>
-      <p class="menu-page-subtitle">Select a lesson to read at your own pace.</p>
-      <div class="lessons-list">${cardsHtml}</div>
-    </div>
-  `;
-
-  document.getElementById("lessons-back-menu-btn")?.addEventListener("click", showMenuPage);
-
-  lessonsViewEl.querySelectorAll(".lesson-card").forEach((btn) => {
+  containerEl.querySelectorAll(".lesson-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.getAttribute("data-lesson-index"));
       const lesson = lessonCatalog[idx];
@@ -790,17 +830,85 @@ function showLessonsView() {
   });
 }
 
-async function openLesson(lesson) {
-  activeLesson = lesson;
-  window.scrollTo({ top: 0, behavior: "instant" });
+function showLessonsView() {
+  resetClearFavoritesConfirmation();
+  activeLesson = null;
+  setActiveView("lessons");
+
+  if (!Array.isArray(lessonCatalog) || lessonCatalog.length === 0) {
+    lessonsViewEl.innerHTML = `
+      <div class="lessons-page">
+        <div class="song-page-top-bar">
+          <button type="button" id="lessons-back-menu-btn" class="return-btn">← Menu Page</button>
+        </div>
+        <h2 class="song-page-title">Choral Workshop</h2>
+        <p class="menu-page-subtitle">Lessons could not be loaded yet.</p>
+      </div>
+    `;
+    document.getElementById("lessons-back-menu-btn")?.addEventListener("click", showMenuPage);
+    return;
+  }
+
+  const filterButtonsHtml = LESSON_LEVEL_FILTERS.map(
+    (item) => `
+      <button
+        type="button"
+        class="${activeLessonLevel === item.value ? "active" : ""}"
+        data-lesson-level="${item.value}"
+      >${escapeHtml(item.label)}</button>
+    `
+  ).join("");
 
   lessonsViewEl.innerHTML = `
     <div class="lessons-page">
       <div class="song-page-top-bar">
-        <button type="button" id="lesson-back-list-btn" class="return-btn">← All Lessons</button>
+        <button type="button" id="lessons-back-menu-btn" class="return-btn">← Menu Page</button>
+        <button type="button" id="save-all-lessons-offline-btn" class="return-btn">Save all lessons offline</button>
+      </div>
+      <h2 class="song-page-title">Choral Workshop</h2>
+      <p class="menu-page-subtitle">Learn more about music theory and reading sheet music for the choir.</p>
+      <div id="lesson-filters" class="lesson-filters">${filterButtonsHtml}</div>
+      <div id="lessons-list" class="lessons-list"></div>
+    </div>
+  `;
+
+  document.getElementById("lessons-back-menu-btn")?.addEventListener("click", showMenuPage);
+  const saveLessonsBtn = document.getElementById("save-all-lessons-offline-btn");
+  saveLessonsBtn?.addEventListener("click", () => downloadAllLessonsOffline(saveLessonsBtn));
+
+  const lessonFiltersEl = document.getElementById("lesson-filters");
+  const lessonsListEl = document.getElementById("lessons-list");
+  enableHorizontalDragScroll(lessonFiltersEl);
+
+  lessonFiltersEl?.querySelectorAll("button[data-lesson-level]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeLessonLevel = btn.getAttribute("data-lesson-level") || "all";
+      lessonFiltersEl.querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderLessonCards(lessonsListEl);
+    });
+  });
+
+  renderLessonCards(lessonsListEl);
+}
+
+async function openLesson(lesson) {
+  activeLesson = lesson;
+  window.scrollTo({ top: 0, behavior: "instant" });
+
+  const levelPrefix = `${getLessonLevelLabel(lesson.level)} – `;
+  const displayTitle = lesson.title.startsWith(levelPrefix)
+    ? lesson.title
+    : `${levelPrefix}${lesson.title}`;
+
+  lessonsViewEl.innerHTML = `
+    <div class="lessons-page">
+      <div class="song-page-top-bar">
+        <button type="button" id="lesson-back-list-btn" class="return-btn">← All Workshops</button>
         <button type="button" id="lesson-back-menu-btn" class="return-btn">Menu Page</button>
       </div>
-      <h2 class="song-page-title">${escapeHtml(lesson.title)}</h2>
+      <h2 class="song-page-title">${escapeHtml(displayTitle)}</h2>
       <div id="lesson-content-panel" class="song-content-panel">Loading...</div>
     </div>
   `;
@@ -811,10 +919,24 @@ async function openLesson(lesson) {
   const panel = document.getElementById("lesson-content-panel");
   if (!panel) return;
 
-  if (lesson.contentFile) {
+  const validImages = Array.isArray(lesson.images)
+    ? lesson.images.filter((src) => typeof src === "string" && src.trim() !== "")
+    : [];
+
+  if (validImages.length > 0) {
+    panel.innerHTML = `<div class="lesson-images">${validImages
+      .map((src, index) => {
+        const normalized = escapeHtml(normalizeAssetPath(src));
+        const alt = escapeHtml(`${displayTitle} — Page ${index + 1}`);
+        return `<img src="${normalized}" alt="${alt}" loading="lazy" />`;
+      })
+      .join("")}</div>`;
+  } else if (lesson.contentFile) {
     await loadAssetContent(lesson.contentFile, panel, true);
+  } else if (lesson.contentHtml) {
+    panel.innerHTML = lesson.contentHtml;
   } else {
-    panel.innerHTML = lesson.contentHtml || "<p>Lesson content coming soon.</p>";
+    panel.innerHTML = `<p class="menu-page-subtitle">Lesson available soon.</p>`;
   }
 }
 

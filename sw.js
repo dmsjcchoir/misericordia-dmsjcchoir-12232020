@@ -1,5 +1,5 @@
-const CACHE_NAME = "misericordia-cache-v1.2.1";
-const OFFLINE_LYRICS_CACHE = "misericordia-offline-lyrics-v1.2.1";
+const CACHE_NAME = "misericordia-cache-v1.3";
+const OFFLINE_LYRICS_CACHE = "misericordia-offline-lyrics-v1.2.0.1";
 const KEEP_CACHES = new Set([CACHE_NAME, OFFLINE_LYRICS_CACHE]);
 
 const CORE_ASSETS = [
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   "./style.css",
   "./app.js",
   "./songs.js",
+  "./lessons.js",
   "./manifest.json",
   "./assets/choir-logo-2024.png",
   "./assets/Newsreader-VariableFont_opsz,wght.ttf",
