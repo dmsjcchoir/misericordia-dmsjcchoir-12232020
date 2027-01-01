@@ -117,7 +117,7 @@ const RAW_SONGS = [
   ["dakilang-pag-ibig", "Dakilang Pag-ibig", ["Communion"], ["Lent"], ["Tagalog"], false],
   ["diyos-ay-pag-ibig", "Diyos ay Pag-ibig", ["Communion"], [], ["Tagalog"], false],
   ["hesus-ng-aking-buhay", "Hesus ng Aking Buhay", ["Communion"], [], ["Tagalog"], false],
-  ["hindi-kita-malilimutan", "Hindi Kita Malilimutan", ["Communion"], [], "Tagalog", false],
+  ["hindi-kita-malilimutan", "Hindi Kita Malilimutan", ["Communion"], [], ["Tagalog"], false],
   ["humayot-ihayag", "Humayo't Ihayag", ["Recessional"], [], ["Tagalog"], false],
   ["huwag-kang-mangamba", "Huwag Kang Mangamba", ["Communion"], [], ["Tagalog"], false],
   ["huwag-limutin", "Huwag Limutin", ["Communion"], [], ["Tagalog"], false],
@@ -129,7 +129,7 @@ const RAW_SONGS = [
   ["o-hesus-hilumin-mo", "O Hesus, Hilumin Mo", ["Communion"], [], ["Tagalog"], false],
   ["pag-aalaala", "Pag-aalaala", ["Entrance"], [], ["Tagalog"], false],
   ["pag-aalay-ng-bayan", "Pag-aalay ng Bayan", ["Offertory"], [], ["Tagalog"], false],
-  ["paghahandog-ng-sarili.html", "Paghahandog ng Sarili", ["Offertory"], [], ["Tagalog"], false],
+  ["paghahandog-ng-sarili", "Paghahandog ng Sarili", ["Offertory"], [], ["Tagalog"], false],
   ["pagkakaibigan", "Pagkakaibigan", ["Communion"], [], ["Tagalog"], false],
   ["pagsamo-kay-san-jose", "Pagsamo Kay San Jose", [], [], ["Tagalog"], false],
   ["pagsibol", "Pagsibol", ["Communion"], [], ["Tagalog"], false],
@@ -150,7 +150,7 @@ const RAW_SONGS = [
   ["amare-et-servire", "Amare et Servire", [], [], ["English"], false],
   ["anima-christi", "Anima Christi", ["Communion"], [], ["English"], false],
   ["as-the-deer", "As The Deer", ["Communion"], [], ["English"], false],
-  ["at-home-in-our-hearts", "At Home in Our Hearts",  ["Entrance"], [], ["English"], false],
+  ["at-home-in-our-hearts", "At Home in Our Hearts", ["Entrance"], [], ["English"], false],
   ["blessed-be-god", "Blessed be God", ["Offertory"], [], ["English"], false],
   ["blest-are-you-lord", "Blest Are You Lord", ["Offertory"], [], ["English"], false],
   ["christ-be-our-light", "Christ, Be Our Light", [], [], ["English"], false],
@@ -183,7 +183,7 @@ const RAW_SONGS = [
   ["o-god-beyond-all-praising", "O God, Beyond All Praising", [], [], ["English"], false],
   ["on-eagles-wings", "On Eagle's Wings", ["Communion"], [], ["English"], false],
   ["one-bread-one-body", "One Bread, One Body", ["Communion"], [], ["English"], false],
-  ["one-little-candle", "One Little Candle", [], [], ["English"],false],
+  ["one-little-candle", "One Little Candle", [], [], ["English"], false],
   ["one-more-gift", "One More Gift", ["Offertory"], [], ["English"], false],
   ["out-of-roads", "Out of Roads", ["Communion"], [], ["English"], false],
   ["2025jubilee-theme-song-eng", "Pilgrims of Hope", [], ["Specials"], ["English"], false],
@@ -242,7 +242,7 @@ const RAW_SONGS = [
   ["aleluya-francisco", "Aleluya (Francisco)", ["Gospel Acclamation"], [], ["Tagalog"], false],
   ["aleluya-kami-ay-gawin", "Aleluya (Kami ay Gawin Mong Daan)", ["Gospel Acclamation"], [], ["Tagalog"], false],
   ["aleluya-wikain-mo", "Aleluya, Wikain Mo", ["Gospel Acclamation"], [], ["Tagalog"], false],
-  ["alleluia-cayabyab", "Aleluya (Cayabyab)", ["Gospel Acclamation"], [], ["English"], false], // added on v1.0.2b //
+  ["alleluia-cayabyab", "Aleluya (Cayabyab)", ["Gospel Acclamation"], [], ["English"], false],
   ["alleluia-marcelo", "Aleluya (Marcelo)", ["Gospel Acclamation"], [], ["English"], false],
   ["alleluia-raz", "Aleluya (Raz)", ["Gospel Acclamation"], [], ["English"], false],
   ["ang-mga-pulong-mo", "Ang Mga Pulong Mo", ["Gospel Acclamation"], [], ["Cebuano"], false],
@@ -257,7 +257,7 @@ const RAW_SONGS = [
   ["shout", "Shout", [], ["Others"], ["English"], false]
 ];
 
-globalThis.songs = RAW_SONGS.map(
+const SONGS = RAW_SONGS.map(
   ([id, title, massPart = [], seasons = [], language = [], hasSheet = true]) => ({
     id,
     title,
@@ -268,3 +268,9 @@ globalThis.songs = RAW_SONGS.map(
     sheetMusicFile: hasSheet ? `assets/sheets/${id}.html` : null
   })
 );
+
+const globalScope = typeof globalThis !== "undefined" ? globalThis : self;
+if (typeof window !== "undefined") {
+  window.songs = SONGS;
+}
+globalScope.songs = SONGS;

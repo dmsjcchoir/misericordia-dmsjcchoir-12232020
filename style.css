@@ -64,9 +64,8 @@ body.font-xlarge {
 
 html,
 body {
-    height: 100dvh;
+    min-height: 100dvh;
     margin: 0;
-    overflow: hidden;
 }
 
 body {
@@ -81,10 +80,119 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+main {
+    display: block;
+    width: 100%;
+    min-height: 60dvh;
+    box-sizing: border-box;
+}
+
+main[hidden] {
+    display: none !important;
+}
+
+/* Menu / Startup Page */
+.menu-page-view {
+    min-height: calc(100dvh - 32px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    box-sizing: border-box;
+}
+
+.menu-page-card {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.menu-page-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.menu-page-header .app-logo {
+    width: 72px;
+    height: 72px;
+}
+
+.menu-page-title {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.15;
+}
+
+.menu-page-subtitle {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+}
+
+.menu-options-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+}
+
+.menu-option-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 82px;
+    padding: 14px 18px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.menu-option-btn span {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* Sheet Music Lessons */
+.lessons-view {
+    padding: 8px 0 24px;
+    min-height: calc(100dvh - 32px);
+    box-sizing: border-box;
+}
+
+.lessons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.lesson-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    padding: 14px 16px;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.lesson-card span {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
 #library-view {
     display: block;
     width: 100%;
-    height: 100%;
+    height: 100dvh;
     box-sizing: border-box;
     overflow: hidden;
 }
@@ -357,11 +465,23 @@ button.active {
 }
 
 /* Dedicated Song Reader Page */
-.song-page {
+#song-viewer {
+    display: block;
+    width: 100%;
+    min-height: 60dvh;
+    padding-bottom: 32px;
+    box-sizing: border-box;
+}
+
+#song-viewer .song-page {
+    display: block;
+    width: 100%;
     background: var(--bg-surface);
+    color: var(--text-primary);
     padding: 16px;
     border-radius: 10px;
     border: 1px solid var(--border-color);
+    box-sizing: border-box;
 }
 
 .song-page-top-bar {
@@ -407,10 +527,21 @@ button.active {
     margin: 14px 0;
 }
 
+#song-viewer .song-content-panel,
 .song-content-panel {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    visibility: visible;
+    opacity: 1;
     margin-top: 12px;
     line-height: 1.6;
     font-size: var(--lyrics-font-size);
+    color: var(--text-primary);
+}
+
+.song-content-panel .stanza p {
+    margin: 0 0 12px;
 }
 
 .song-content-panel img,
@@ -426,13 +557,15 @@ button.active {
     inset: 0;
     background: var(--backdrop-bg);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
     z-index: 998;
 }
 
 .drawer-backdrop.is-open {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
 }
 
@@ -448,7 +581,9 @@ button.active {
     box-shadow: var(--drawer-shadow);
     border-left: 1px solid var(--border-color);
     transform: translateX(100%);
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
     z-index: 999;
     display: flex;
     flex-direction: column;
@@ -458,6 +593,8 @@ button.active {
 
 .side-drawer.is-open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
 }
 
 .drawer-header {
@@ -522,6 +659,11 @@ button.active {
 .drawer-action-btn {
     width: 100%;
     text-align: center;
+    margin-bottom: 8px;
+}
+
+.drawer-action-btn:last-of-type {
+    margin-bottom: 0;
 }
 
 .danger-action-btn {

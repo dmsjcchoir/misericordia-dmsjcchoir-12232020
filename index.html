@@ -39,34 +39,38 @@
         </style>
     </head>
     <body>
-        <header>
-            <div class="title-row">
-                <div class="brand-group">
-                    <img src="assets/choir-logo-2024.png" alt="Misericordia Choir Logo" class="app-logo" />
-                    <h1>Misericordia</h1>
-                </div>
+        <div id="library-view">
+            <div id="sticky-header">
+                <header>
+                    <div class="title-row">
+                        <div class="brand-group">
+                            <img src="assets/choir-logo-2024.png" alt="Misericordia Choir Logo" class="app-logo" />
+                            <h1>Misericordia</h1>
+                        </div>
 
-                <button id="menu-btn" class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-drawer">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
-                </button>
+                        <button id="menu-btn" class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-drawer">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <line x1="3" y1="12" x2="21" y2="12"></line>
+                                <line x1="3" y1="18" x2="21" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="search-wrapper">
+                        <input id="search-input" type="search" placeholder="Search song title..." autocomplete="off" />
+                        <button id="clear-search-btn" class="clear-search-btn" type="button" aria-label="Clear search" hidden>&times;</button>
+                    </div>
+
+                    <div id="main-filters" class="filter-scroll-row" role="group" aria-label="Main filters"></div>
+                    <div id="sub-filters" class="filter-scroll-row" role="group" aria-label="Sub filters"></div>
+                </header>
             </div>
 
-            <div class="search-wrapper">
-                <input id="search-input" type="search" placeholder="Search song title..." autocomplete="off" />
-                <button id="clear-search-btn" class="clear-search-btn" type="button" aria-label="Clear search" hidden>&times;</button>
-            </div>
-
-            <div id="main-filters" class="filter-scroll-row" role="group" aria-label="Main filters"></div>
-            <div id="sub-filters" class="filter-scroll-row" role="group" aria-label="Sub filters"></div>
-        </header>
-
-        <main>
-            <ul id="song-list"></ul>
-        </main>
+            <main>
+                <ul id="song-list"></ul>
+            </main>
+        </div>
 
         <!-- Backdrop & Right Side Panel -->
         <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
@@ -97,7 +101,7 @@
                 <section class="drawer-section">
                     <h3>Library &amp; App</h3>
                     <button id="refresh-cache-btn" class="drawer-action-btn danger-action-btn" type="button">Force Refresh Cache</button>
-                    <p class="drawer-meta">Offline Choir Library • v0.3a</p>
+                    <p class="drawer-meta">Offline Choir Library &bull; v1.2</p>
                 </section>
             </div>
         </aside>
@@ -156,7 +160,6 @@
                     );
                 });
 
-                // Reset sub-filter scroll position whenever its buttons change
                 const subFilters = document.getElementById("sub-filters");
                 if (subFilters) {
                     const observer = new MutationObserver(() => {
