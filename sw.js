@@ -1,4 +1,4 @@
-const CACHE_NAME = "misericordia-cache-v1.3";
+const CACHE_NAME = "misericordia-cache-v1.4";
 const OFFLINE_LYRICS_CACHE = "misericordia-offline-lyrics-v1.2.0.1";
 const KEEP_CACHES = new Set([CACHE_NAME, OFFLINE_LYRICS_CACHE]);
 
@@ -12,7 +12,11 @@ const CORE_ASSETS = [
   "./manifest.json",
   "./assets/choir-logo-2024.png",
   "./assets/Newsreader-VariableFont_opsz,wght.ttf",
-  "./assets/Newsreader-Italic-VariableFont_opsz,wght.ttf"
+  "./assets/Newsreader-Italic-VariableFont_opsz,wght.ttf",
+  "./assets/sheets/hidden-god.html",
+  "./assets/sheets/hidden-god/p1.jpg",
+  "./assets/sheets/hidden-god/p2.jpg",
+  "./assets/sheets/hidden-god/p3.jpg"
 ];
 
 function isLocalhostRequest(url) {

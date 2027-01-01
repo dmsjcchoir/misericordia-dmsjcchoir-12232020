@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.3";
+const APP_VERSION = "v1.4";
 const OFFLINE_LYRICS_CACHE = "misericordia-offline-lyrics-v1.2.0.1";
 
 const LANGUAGE_CATEGORIES = [
@@ -188,6 +188,35 @@ function normalizeAssetPath(filePath) {
   return `./${trimmed}`;
 }
 
+function extractSheetImageUrls(htmlText, baseFilePath) {
+  const urls = [];
+  if (!htmlText || !htmlText.trim()) return urls;
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlText, "text/html");
+  const baseDir = baseFilePath.includes("/")
+    ? baseFilePath.slice(0, baseFilePath.lastIndexOf("/") + 1).replace(/^\.\//, "")
+    : "";
+
+  doc.querySelectorAll("img[src]").forEach((img) => {
+    const rawSrc = (img.getAttribute("src") || "").trim();
+    if (!rawSrc || rawSrc.startsWith("data:")) return;
+
+    let resolved = rawSrc;
+    if (!/^(https?:\/\/|\/|\.\/|\.\.\/)/.test(rawSrc)) {
+      resolved =
+        baseDir && !rawSrc.startsWith(baseDir)
+          ? `${baseDir}${rawSrc}`
+          : rawSrc;
+    }
+
+    const normalized = normalizeAssetPath(resolved);
+    if (normalized) urls.push(normalized);
+  });
+
+  return urls;
+}
+
 function getLessonAssetUrls() {
   const urls = new Set();
 
@@ -228,6 +257,8 @@ let isDownloadingLessonsOffline = false;
 
 async function cacheAssetUrls(urls, btnEl, labels) {
   const cache = await caches.open(OFFLINE_LYRICS_CACHE);
+  const queue = [...urls];
+  const seen = new Set(queue);
   let completed = 0;
   let saved = 0;
   let skipped = 0;
@@ -236,24 +267,44 @@ async function cacheAssetUrls(urls, btnEl, labels) {
   let cursor = 0;
 
   const updateLabel = () => {
-    btnEl.textContent = `${labels.progress} ${completed} / ${urls.length}`;
+    btnEl.textContent = `${labels.progress} ${completed} / ${queue.length}`;
   };
 
   updateLabel();
 
   async function worker() {
-    while (cursor < urls.length) {
+    while (cursor < queue.length) {
       const idx = cursor++;
-      const url = urls[idx];
+      const url = queue[idx];
       try {
         const existing = await cache.match(url);
         if (existing && existing.ok) {
           skipped += 1;
+          if (url.endsWith(".html")) {
+            const htmlText = await existing.clone().text();
+            for (const imgUrl of extractSheetImageUrls(htmlText, url)) {
+              if (!seen.has(imgUrl)) {
+                seen.add(imgUrl);
+                queue.push(imgUrl);
+              }
+            }
+          }
         } else {
           const res = await fetch(url, { cache: "no-store" });
           if (res.ok) {
+            const cloneForParse = res.clone();
             await cache.put(url, res);
             saved += 1;
+
+            if (url.endsWith(".html")) {
+              const htmlText = await cloneForParse.text();
+              for (const imgUrl of extractSheetImageUrls(htmlText, url)) {
+                if (!seen.has(imgUrl)) {
+                  seen.add(imgUrl);
+                  queue.push(imgUrl);
+                }
+              }
+            }
           } else {
             failed += 1;
           }
@@ -268,12 +319,12 @@ async function cacheAssetUrls(urls, btnEl, labels) {
   }
 
   await Promise.all(
-    Array.from({ length: Math.min(concurrency, urls.length) }, worker)
+    Array.from({ length: Math.min(concurrency, queue.length) }, worker)
   );
 
   const totalReady = saved + skipped;
   if (failed > 0) {
-    btnEl.textContent = `Ready ${totalReady}/${urls.length} (${failed} missing)`;
+    btnEl.textContent = `Ready ${totalReady}/${queue.length} (${failed} missing)`;
   } else if (saved === 0 && skipped > 0) {
     btnEl.textContent = `${labels.already} (${skipped})`;
   } else {

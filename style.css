@@ -594,6 +594,13 @@ button.active {
     display: block;
 }
 
+body.dark-mode .song-content-panel img,
+body.dark-mode .lesson-images img {
+    background: #ffffff;
+    padding: 6px;
+    border-radius: 6px;
+}
+
 /* Backdrop & Slide-Over Side Drawer */
 .drawer-backdrop {
     position: fixed;

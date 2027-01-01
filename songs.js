@@ -103,7 +103,7 @@ const RAW_SONGS = [
   ["pan-ug-bino", "Pan ug Bino", ["Offertory"], [], ["Cebuano"], false],
   ["magkahiusa", "Magkahiusa", ["Communion"], [], ["Cebuano"], false],
   ["isangyaw-ta", "Isangyaw Ta", ["Recessional"], [], ["Cebuano"], false],
-  ["hidden-god", "Hidden God, Devoutly I Adore You", ["Communion"], [], ["English"], false],
+  ["hidden-god", "Hidden God, Devoutly I Adore You", ["Communion"], [], ["English"], true],
   ["500yoc-theme-song-tag", "Awit ng Misyon", [], ["Specials"], ["Tagalog"], false],
   ["500yoc-theme-song-eng", "We Give Our Yes!", [], ["Specials"], ["English"], false],
   ["mahal-ka-namin-stonino", "Mahal Ka Namin, O Señor Santo Niño", [], [], ["Multilingual"], false],

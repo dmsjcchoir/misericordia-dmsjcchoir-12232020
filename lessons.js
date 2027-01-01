@@ -5,14 +5,17 @@ window.SHEET_MUSIC_LESSONS = [
     title: "Lesson 1 – Lecture Notes",
     summary: "Fundamentals of music, beat & tempo, measures, time signatures, and notes & rests.",
     images: [
-      "assets/lessons/lec1-p01.jpg"
+        "assets/lessons/lec1-p01.jpg"
     ]
   },
   {
     id: "basic-choral-workshop-2",
     level: "basic",
     title: "Lesson 2 – Lecture Notes",
-    summary: "To be determined."
+    summary: "Dots & ties, anacrusis, syncopation, tempo changes, and common modifiers",
+    images: [
+        "assets/lessons/lec2-p01.jpg"
+    ]
   },
   {
     id: "basic-choral-workshop-3",
